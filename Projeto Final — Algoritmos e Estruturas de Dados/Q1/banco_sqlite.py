@@ -3,6 +3,8 @@ from pathlib import Path
 import sqlite3
 import time
 
+import pandas as pd
+
 DB_PADRAO = Path(__file__).resolve().parent / "saida" / "historico.db"
 
 COLUNAS_RELATORIO = (
@@ -71,7 +73,7 @@ class BancoSQLite:
 
     def salvar_relatorio(self, metricas):
         colunas = ("data_execucao",) + COLUNAS_RELATORIO
-        valores = [datetime.now().strftime("%Y-%m-%d %H:%M:%S")] + [metricas[c] for c in COLUNAS_RELATORIO]
+        valores = [datetime.now().strftime("%Y-%m-%d %H:%M")] + [metricas[c] for c in COLUNAS_RELATORIO]
         marcadores = ", ".join("?" for _ in colunas)
         self.conexao.execute(
             f"INSERT INTO relatorios ({', '.join(colunas)}) VALUES ({marcadores})", valores
@@ -79,11 +81,15 @@ class BancoSQLite:
         self.conexao.commit()
 
     def listar_relatorios(self):
-        cursor = self.conexao.execute(
-            f"SELECT id, data_execucao, {', '.join(COLUNAS_RELATORIO)} FROM relatorios ORDER BY id"
-        )
-        nomes = [d[0] for d in cursor.description]
-        return [dict(zip(nomes, linha)) for linha in cursor.fetchall()]
+        return pd.read_sql_query("SELECT * FROM relatorios ORDER BY id", self.conexao, index_col="id")
+
+    def limpar_relatorios(self):
+        self.conexao.execute("DELETE FROM relatorios")
+        try:
+            self.conexao.execute("DELETE FROM sqlite_sequence WHERE name = 'relatorios'")
+        except sqlite3.OperationalError:
+            pass
+        self.conexao.commit()
 
     def fechar(self):
         if self.conexao:

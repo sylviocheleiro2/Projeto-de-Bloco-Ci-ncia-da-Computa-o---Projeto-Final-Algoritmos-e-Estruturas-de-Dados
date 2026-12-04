@@ -6,6 +6,23 @@ from bloom_filter import DEFINITIVAMENTE_DESCONHECIDO
 PASTA_DADOS = Path(__file__).resolve().parent / "dados"
 ARQUIVO_SAIDA = Path(__file__).resolve().parent / "saida" / "saida_consultas.txt"
 
+ROTULOS_COMPARATIVO = {
+    "data_execucao": "Data",
+    "taxa_falso_positivo_alvo": "FP alvo (%)",
+    "qtd_esperada": "Capacidade esperada",
+    "qtd_elementos": "Elementos carregados",
+    "memoria_filtro_bloom_mb": "Memória RAM do filtro (MB)",
+    "tempo_carga_bloom": "Tempo carga Bloom (s)",
+    "tempo_carga_sqlite": "Tempo carga SQLite (s)",
+    "tempo_consulta_lote": "Tempo consulta lote (s)",
+    "qtd_consultas": "Consultas",
+    "qtd_consultas_dispensadas": "Consultas dispensadas",
+    "qtd_consultas_banco": "Idas ao banco",
+    "qtd_consultas_banco_conhecido": "Banco: conhecidos",
+    "qtd_consultas_banco_desconhecido": "Banco: falsos positivos",
+    "taxa_falso_positivo_observada": "FP observado (%)",
+}
+
 
 def escolher_arquivo_dados(padrao, descricao):
     PASTA_DADOS.mkdir(parents=True, exist_ok=True)
@@ -32,6 +49,7 @@ def exibir_menu(filtro):
     print("[3] Consultar arquivo em lote (consultas.txt)")
     print("[4] Consultar identificador individual")
     print("[5] Exibir relatório e comparar execuções salvas")
+    print("[6] Excluir histórico de execuções")
     print("[0] Sair")
 
 
@@ -183,20 +201,9 @@ def _exibir_relatorio_atual(m):
 
 def _exibir_comparativo(relatorios):
     print("\n=== COMPARATIVO DAS EXECUÇÕES SALVAS ===")
-    cabecalho = (
-        f"{'#':>3} | {'Data':<19} | {'Alvo':>6} | {'Elementos':>10} | {'RAM MB':>7} | {'T.Bloom':>8} | "
-        f"{'T.SQLite':>8} | {'T.Lote':>8} | {'Dispens.':>9} | {'Conhec.':>8} | {'Desconh.':>8} | {'FP obs.':>8}"
-    )
-    print(cabecalho)
-    print("-" * len(cabecalho))
-    for r in relatorios:
-        print(
-            f"{r['id']:>3} | {r['data_execucao']:<19} | {r['taxa_falso_positivo_alvo']:>5g}% | "
-            f"{r['qtd_elementos']:>10,} | {r['memoria_filtro_bloom_mb']:>7.2f} | {r['tempo_carga_bloom']:>7.3f}s | "
-            f"{r['tempo_carga_sqlite']:>7.3f}s | {r['tempo_consulta_lote']:>7.3f}s | "
-            f"{r['qtd_consultas_dispensadas']:>9,} | {r['qtd_consultas_banco_conhecido']:>8,} | "
-            f"{r['qtd_consultas_banco_desconhecido']:>8,} | {r['taxa_falso_positivo_observada']:>7.3f}%"
-        )
+    tabela = relatorios.round(3).rename(columns=ROTULOS_COMPARATIVO).T
+    tabela.columns = [f"#{i}" for i in tabela.columns]
+    print(tabela.to_string())
 
 
 def opcao_gerar_relatorio(banco, metricas):
@@ -206,7 +213,16 @@ def opcao_gerar_relatorio(banco, metricas):
         print("\nNenhuma consulta em lote nesta sessão. Use a opção [3] para gerar um novo relatório.")
 
     relatorios = banco.listar_relatorios()
-    if relatorios:
-        _exibir_comparativo(relatorios)
-    else:
+    if relatorios.empty:
         print("Nenhum relatório salvo no SQLite ainda.")
+    else:
+        _exibir_comparativo(relatorios)
+
+
+def opcao_limpar_relatorios(banco):
+    resposta = input("Confirmar exclusão de todas as execuções salvas? (s/N): ").strip().lower()
+    if resposta in ("s", "sim"):
+        banco.limpar_relatorios()
+        print("Histórico de execuções excluído com sucesso.")
+    else:
+        print("Operação cancelada.")

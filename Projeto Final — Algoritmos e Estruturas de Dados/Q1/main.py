@@ -7,6 +7,7 @@ from menu import (
     opcao_consultar_individual,
     opcao_consultar_lote,
     opcao_gerar_relatorio,
+    opcao_limpar_relatorios,
 )
 
 
@@ -33,6 +34,8 @@ def main():
                 opcao_consultar_individual(filtro, banco)
             elif opcao == "5":
                 opcao_gerar_relatorio(banco, metricas)
+            elif opcao == "6":
+                opcao_limpar_relatorios(banco)
             elif opcao == "0":
                 break
             else:
