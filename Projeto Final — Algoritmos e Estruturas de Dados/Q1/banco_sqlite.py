@@ -2,7 +2,6 @@ from datetime import datetime
 from pathlib import Path
 import sqlite3
 import time
-
 import pandas as pd
 
 DB_PADRAO = Path(__file__).resolve().parent / "saida" / "historico.db"
@@ -10,7 +9,7 @@ DB_PADRAO = Path(__file__).resolve().parent / "saida" / "historico.db"
 COLUNAS_RELATORIO = (
     "taxa_falso_positivo_alvo",
     "qtd_esperada",
-    "qtd_elementos",
+    "e",
     "memoria_filtro_bloom_mb",
     "tempo_carga_bloom",
     "tempo_carga_sqlite",
@@ -70,6 +69,8 @@ class BancoSQLite:
             "SELECT 1 FROM historico WHERE id = ? LIMIT 1", (identificador,)
         ).fetchone()
         return linha is not None
+
+    # Relatorio:
 
     def salvar_relatorio(self, metricas):
         colunas = ("data_execucao",) + COLUNAS_RELATORIO

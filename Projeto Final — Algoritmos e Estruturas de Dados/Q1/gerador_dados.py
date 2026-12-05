@@ -2,11 +2,9 @@ from pathlib import Path
 import random
 import time
 
-
 def gerar_id(indice):
     valor = ((indice * 2654435761) + 0x8F31A92C) & 0xFFFFFFFF
     return f"USR-{valor:08X}"
-
 
 def gerar_arquivos_teste(
     caminho_historico,
