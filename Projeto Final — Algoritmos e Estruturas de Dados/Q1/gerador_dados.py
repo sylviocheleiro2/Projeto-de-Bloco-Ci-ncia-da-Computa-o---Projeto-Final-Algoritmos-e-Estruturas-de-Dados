@@ -1,3 +1,4 @@
+import argparse
 from pathlib import Path
 import random
 import time
@@ -33,12 +34,22 @@ def gerar_arquivos_teste(
 
 if __name__ == "__main__":
     pasta_padrao = Path(__file__).resolve().parent / "dados"
-    pasta_in = input(f"Pasta de destino [{pasta_padrao}]: ").strip().strip('"').strip("'")
-    pasta = Path(pasta_in).expanduser() if pasta_in else pasta_padrao
+    parser = argparse.ArgumentParser(description="Gerador de dados de teste (Operação Sentinela)")
+    parser.add_argument("historico", type=int, help="Quantidade de registros históricos")
+    parser.add_argument("consultas", type=int, help="Quantidade de consultas")
+    parser.add_argument("desconhecidos", nargs="?", type=float, default=90.0, help="Percentual de desconhecidos nas consultas (padrão: 90)")
+    parser.add_argument("--pasta", default=str(pasta_padrao), help="Pasta de destino (padrão: dados/)")
+    args = parser.parse_args()
 
-    qtd_h = int(input("Registros históricos [2000000]: ").strip() or 2_000_000)
-    qtd_c = int(input("Consultas [500000]: ").strip() or 500_000)
-    prop = float((input("% desconhecidos da consulta.txt [90]: ").strip() or "90").replace(",", ".")) / 100.0
-
-    tempo = gerar_arquivos_teste(pasta / "historico.txt", pasta / "consultas.txt", qtd_h, qtd_c, prop)
-    print(f"Arquivos gerados em {pasta} ({tempo:.2f}s).")
+    pasta = Path(args.pasta)
+    tempo = gerar_arquivos_teste(
+        pasta / "historico.txt",
+        pasta / "consultas.txt",
+        args.historico,
+        args.consultas,
+        args.desconhecidos / 100.0,
+    )
+    print(
+        f"Arquivos gerados em '{pasta}' ({tempo:.2f}s): "
+        f"{args.historico} históricos, {args.consultas} consultas ({args.desconhecidos:g}% desconhecidos)."
+    )

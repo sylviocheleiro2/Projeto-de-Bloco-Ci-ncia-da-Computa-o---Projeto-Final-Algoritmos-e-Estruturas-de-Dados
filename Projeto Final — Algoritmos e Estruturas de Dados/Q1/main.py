@@ -6,7 +6,7 @@ from menu import *
 
 def main():
 
-    # === MODO TERMINAL === .venv\Scripts\python.exe main.py dados/historico.txt dados/consultas.txt 2000000 1
+    # === MODO TERMINAL ===
     arq_historico = sys.argv[1]
     arq_consultas = sys.argv[2]
     qtd_elementos = int(sys.argv[3])
@@ -65,3 +65,10 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# Comandos
+
+# python gerador_dados.py 2000000 500000 90 --pasta dados (elementos, consultar, % desconhecidos)
+
+# python main.py dados/historico.txt dados/consultas.txt 2000000 1 (elementos % falsos positivos 0 a 100)
+
